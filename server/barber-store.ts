@@ -10,7 +10,7 @@ export type BookingStatus =
 export type BarberStatus = "available" | "busy" | "break" | "needs_confirmation";
 export type AlertSeverity = "critical" | "warning" | "info";
 
-import { loadOpsState, saveOpsState } from "./db";
+import { ensureOpsSchema, loadOpsState, saveOpsState } from "./db";
 
 export interface Barber {
   id: string;
@@ -212,6 +212,7 @@ let queueCounter = 3;
 
 export async function hydrateStore() {
   if (process.env.PERSISTENCE_MODE !== "postgres") return;
+  await ensureOpsSchema();
   const persisted = await loadOpsState();
   if (persisted && typeof persisted === "object") {
     state = persisted as StoreState;
