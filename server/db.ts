@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { InsertUser, users } from "../drizzle/schema";
+import { OPS_SCHEMA_SQL } from "./ops-schema";
 import { ENV } from "./_core/env";
 
 let pool: Pool | null = null;
@@ -37,6 +38,12 @@ export async function checkDbReady() {
     console.warn("[Database] Readiness check failed:", error);
     return false;
   }
+}
+
+export async function ensureOpsSchema() {
+  await getDb();
+  if (!pool) throw new Error("Database is not available");
+  await pool.query(OPS_SCHEMA_SQL);
 }
 
 export async function closeDb() {
